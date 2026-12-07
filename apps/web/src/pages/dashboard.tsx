@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { LoginPage } from "@/pages/login";
+import { useAuth } from "@/context/auth";
 import { useSearchParams } from "@solidjs/router";
 import { Match, Show, Switch, createEffect, createMemo, createResource, createSignal, onMount } from "solid-js";
 
@@ -73,6 +75,7 @@ function isSettingsView(view: DashboardView): boolean {
 
 export function DashboardPage() {
   const [params, setParams] = useSearchParams();
+  const auth = useAuth();
   const isFullscreen = useFullscreenState();
 
   const view = (): DashboardView => parseView(params.dashboard);
@@ -111,7 +114,7 @@ export function DashboardPage() {
 
   const openProfile = () => {
     setSettingsNavOpen(true);
-    setView("account");
+    setView(auth.isAuthenticated() ? "account" : "settings");
   };
   const openAgentSetup = () => {
     setSettingsNavOpen(true);
@@ -186,6 +189,11 @@ export function DashboardPage() {
 
       <section class="flex min-h-0 flex-1 flex-col bg-overlay-soft">
         <Switch>
+          <Match when={!auth.isAuthenticated() && ["ai-credits", "billing", "account"].includes(view())}>
+            <Show when={!auth.isLoading()}>
+              <LoginPage onDismiss={() => setView("settings")} />
+            </Show>
+          </Match>
           <Match when={view() === "home"}>
             <DashboardHomeView />
           </Match>

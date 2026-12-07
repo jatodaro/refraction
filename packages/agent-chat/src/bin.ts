@@ -95,7 +95,7 @@ async function main(): Promise<void> {
     port: args.port ? Number(args.port) : undefined,
     token,
     dataDir,
-    mcp: mcpUrl ? { name: "diffusion", url: mcpUrl } : null,
+    mcp: mcpUrl ? { name: "refraction", url: mcpUrl } : null,
     allowedOrigins: origins,
     instructions: str(args.instructions),
     version: str(args.version) ?? "0.0.0",

@@ -13,21 +13,20 @@
 
 ## Captioning a scene
 
-To caption what a scene plays — every voice in it, as mixed — transcribe the scene itself: pass `{ "scene": "<scene id>" }` as the `universal-3.5-pro` model's `audio` to [`generate`](../tools/generate.md), save the transcript into the library, and mount it.
+On desktop, select the scene and choose **Generate captions** to transcribe its audible mix with local Whisper and insert the caption node. From the CLI, write the same timed words into the project's assets folder, then mount them:
 
 ```bash
-diffusion generate universal-3.5-pro '{"audio":{"scene":"talk"}}' -o transcripts/talk.json
-diffusion job <id>    # until its status is succeeded
+diffusion transcribe --scene talk -o "$PWD/assets/talk.json"
 ```
 
 ```tsx
 <scene id="talk" name="Talk" width={1920} height={1080}>
   <video src="a-roll/take-3.mp4" width={1920} height={1080} />
-  <captions src="transcripts/talk.json" preset="whisper" />
+  <captions src="talk.json" preset="whisper" />
 </scene>
 ```
 
-The scene's audible mix is rendered from its start to its end (the workarea is ignored), so the transcript's times are scene times and the `<captions>` lines up untrimmed — no `start` or `sourceIn` needed. Transcribe again after the edit changes what is heard or when (a cut, a moved clip, a muted track): the transcript is a snapshot of the mix, not a live view of it. A single recording rather than the whole scene takes `{ "path": … }` instead, and a transcript of a clip that starts later in the scene needs the clip's timing (see [Trimming](#trimming)).
+The scene's audible mix is rendered from its start to its end (the workarea is ignored), so the transcript's times are scene times and the `<captions>` lines up untrimmed — no `start` or `sourceIn` needed. Transcribe again after the edit changes what is heard or when (a cut, a moved clip, a muted track): the transcript is a snapshot of the mix, not a live view of it. For a single recording, pass its path to `transcribe`, and a transcript of a clip that starts later in the scene needs the clip's timing (see [Trimming](#trimming)).
 
 ## Props
 

@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Separator } from "@/components/ui/separator";
@@ -35,6 +36,7 @@ export function PromptInputActions() {
   const hasVideoSelection = createMemo(() => videoMedia().length > 0);
 
   const handleRerun = () => {
+    if (!requestHostedAccess()) return;
     const job = firstJob();
     if (!job) {
       toast("No generation found", {

@@ -9,13 +9,13 @@
  * shimmer around it instead of a pulse; only a failure is told in a toast.
  */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import { Captions } from '@diffusionstudio/reconciler';
 import { Caption, getEntityTree, Library, Shimmering } from '@diffusionstudio/runtime';
 import { assetName } from '@diffusionstudio/assets';
 import { toast } from 'somoto';
 
-import { jobFailure, runJob } from '@/lib/jobs';
-import { uploadFile } from '@/lib/uploads';
+import { transcribeAudio } from '@/lib/transcription';
 
 import { getDocumentEditor } from '../editor';
 import { encodeSceneAudio, hasAudio } from '../scene-audio';
@@ -42,6 +42,7 @@ function captionsName(library: AssetLibrary): string {
  * already being captioned is left to the run in flight.
  */
 export async function generateCaptions(world: World, scene: Entity, dir?: string): Promise<void> {
+	if (!window.desktop && !requestHostedAccess()) return;
 	const library = world.get(Library);
 	if (!library || scene.has(Shimmering)) return;
 	if (!hasAudio(world, scene)) {
@@ -53,21 +54,15 @@ export async function generateCaptions(world: World, scene: Entity, dir?: string
 	getDocumentEditor(world).deselect(scene);
 
 	try {
-		const audio = await uploadFile(await encodeSceneAudio(world, scene, dir));
-		const job = await runJob({ model: 'universal-3.5-pro', audio }, () => {});
-		if (job.status !== 'succeeded') throw new Error(jobFailure(job));
-
-		const [file] = job.assets;
-		if (!file) throw new Error('The transcription returned nothing.');
-		const response = await fetch(file.url);
-		if (!response.ok) throw new Error(`Could not download the transcript (${response.status})`);
-		const transcript = await response.json() as { words: unknown[] }[];
+		const audio = await encodeSceneAudio(world, scene, dir);
+		const { segments: transcript, jobId } = await transcribeAudio(audio);
 		if (!transcript.some((segment) => segment.words.length > 0)) {
 			throw new Error('No speech detected. The audio does not appear to contain recognizable speech.');
 		}
 
 		const blob = new Blob([JSON.stringify(transcript)], { type: 'application/json' });
-		const asset = library.update(await library.store(blob, { name: captionsName(library) }), { job: job.id });
+		const asset = await library.store(blob, { name: captionsName(library) });
+		if (jobId) library.update(asset, { job: jobId });
 
 		const editor = getDocumentEditor(world);
 		const existing = getEntityTree(world, scene).find((entity) => entity !== scene && entity.has(Caption));

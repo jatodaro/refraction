@@ -7,6 +7,7 @@
 // of the run — what it was asked, which "Rerun" and "Reuse" work from, and
 // what it was charged.
 
+import { session } from "@/lib/hosted-access";
 import { createMemo, createResource } from "solid-js";
 import { api } from "@/lib/api";
 import { useMediaSelection } from "./selection";
@@ -24,7 +25,7 @@ export function useGenerationRecords() {
     { equals: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]) },
   );
 
-  const [jobs] = createResource(jobIds, async (ids): Promise<Job[]> => {
+  const [jobs] = createResource(() => session() ? jobIds() : [], async (ids): Promise<Job[]> => {
     const settled = await Promise.allSettled(ids.map((id) => api.jobs.get.query({ id })));
     return settled.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
   }, { initialValue: [] });

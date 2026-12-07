@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,7 +84,7 @@ export function PromptInput(props: PromptInputProps) {
   const library = useLibrary();
   const editor = useEditor();
   const { images: selectedImages } = useMediaSelection();
-  const { generate } = useGenerate();
+  const { generate, generateWithCodex } = useGenerate();
   const { setPromptInputOpen } = usePromptInput();
   const { toolbarSlot } = useLayout();
 
@@ -109,6 +110,10 @@ export function PromptInput(props: PromptInputProps) {
   };
 
   const mode = () => config().mode;
+  const [imageProvider, setImageProvider] = createStoredSignal(
+    store.define<string>("prompt-input.image-provider", "codex"),
+  );
+  const usesCodex = () => !!window.desktop && mode() === "IMAGE" && imageProvider() === "codex";
   const prompt = () => config().prompt;
 
   /** The model and the settings it takes: what the prompt box offers. */
@@ -117,7 +122,7 @@ export function PromptInput(props: PromptInputProps) {
 
   /** What generating costs as set: the price on the generate button. */
   const settledConfig = useDebounced(config);
-  const credits = () => priceOf(settledConfig());
+  const credits = () => usesCodex() ? undefined : priceOf(settledConfig());
 
   /**
    * What a model costs at its default settings: the price the model menu
@@ -128,7 +133,7 @@ export function PromptInput(props: PromptInputProps) {
     priceOf(fitToModel({ mode: mode(), model, prompt: mode() === "VOICE" ? SAMPLE_SPEECH : "" }));
   const modeLabel = () => PROMPT_INPUT_MODE_OPTIONS.find((o) => o.value === mode())?.label.toLowerCase();
 
-  const maxImageReferences = createMemo(() => Math.min(MAX_IMAGE_REFERENCES, option().references ?? 0));
+  const maxImageReferences = createMemo(() => usesCodex() ? MAX_IMAGE_REFERENCES : Math.min(MAX_IMAGE_REFERENCES, option().references ?? 0));
 
   const aspectRatioOptions = createMemo(() =>
     ASPECT_RATIO_OPTIONS.filter((o) => option().aspectRatios?.includes(o.value)),
@@ -276,7 +281,7 @@ export function PromptInput(props: PromptInputProps) {
   };
 
   const handleSubmit = async () => {
-    if (!hasPromptText()) return;
+    if (!hasPromptText() || (!usesCodex() && !requestHostedAccess())) return;
 
     const currentConfig = { ...config(), prompt: prompt().trim() };
 
@@ -289,6 +294,10 @@ export function PromptInput(props: PromptInputProps) {
 
     // What the model takes of the selection: none of it for a model without
     // references or frames (see `maxImageReferences`, `frameId`).
+    if (usesCodex()) {
+      await generateWithCodex(currentConfig.prompt, effectiveImageRefIds());
+      return;
+    }
     generate({
       ...currentConfig,
       imageRefIds: effectiveImageRefIds(),
@@ -553,6 +562,12 @@ export function PromptInput(props: PromptInputProps) {
             options={PROMPT_INPUT_MODE_OPTIONS}
             onChange={handleModeChange}
           />
+          <Show when={window.desktop && mode() === "IMAGE"}>
+            <PromptInputCompactMenu menuLabel="Image provider" value={imageProvider}
+              options={[{ value: "codex", label: "Codex CLI" }, { value: "hosted", label: "Diffusion Studio" }]}
+              onChange={setImageProvider} />
+          </Show>
+          <Show when={!usesCodex()}>
           <Tooltip>
             <TooltipTrigger
               as={Button}
@@ -565,7 +580,8 @@ export function PromptInput(props: PromptInputProps) {
             </TooltipTrigger>
             <TooltipContent>Settings</TooltipContent>
           </Tooltip>
-          <Show when={settingsVisible()}>
+          </Show>
+          <Show when={!usesCodex() && settingsVisible()}>
             <Separator orientation="vertical" class="min-h-5" />
             <Show when={options().length > 1}>
               <ModelMenu

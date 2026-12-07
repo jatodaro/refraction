@@ -25,10 +25,14 @@ export function useGenerate() {
     return generate(world, output, () => toRequest(library, config));
   };
 
+  const generateWithCodex = (prompt: string, referenceIds: string[]) => generate(world, {
+    kind: "image", count: 1, size: { width: 1024, height: 1024 }, title: "Codex image generation failed",
+  }, { codexPrompt: prompt, referenceIds });
+
   const rerun = (request: GenerateRequest): Promise<void> => {
     const output = outputOf(request);
     return output ? generate(world, output, request) : Promise.resolve();
   };
 
-  return { generate: run, rerun };
+  return { generate: run, generateWithCodex, rerun };
 }

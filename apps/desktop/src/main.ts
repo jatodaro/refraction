@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { transcribeWithWhisper } from "./whisper";
+import { generateCodexImage } from "./codex-image";
 import { app, BrowserWindow, nativeImage, session, shell } from "electron";
 import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
@@ -373,6 +375,26 @@ if (squirrelLaunch) {
     windows.show();
   });
 
+  const transcriptions = new Map<string, AbortController>();
+  mainBridge.handle(MAIN_CHANNELS.WHISPER_TRANSCRIBE, async ({ id, bytes }, event) => {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    const release = windows.hold();
+    transcriptions.set(id, controller);
+    event.sender.once("destroyed", cancel);
+    try {
+      return await transcribeWithWhisper(bytes, controller.signal);
+    } finally {
+      event.sender.removeListener("destroyed", cancel);
+      transcriptions.delete(id);
+      release();
+    }
+  });
+  mainBridge.handle(MAIN_CHANNELS.WHISPER_CANCEL, ({ id }) => transcriptions.get(id)?.abort());
+  mainBridge.handle(MAIN_CHANNELS.CODEX_IMAGE, async ({ prompt, references }) => {
+    const release = windows.hold();
+    try { return await generateCodexImage(prompt, references); } finally { release(); }
+  });
   mainBridge.handle(MAIN_CHANNELS.APP_OPEN_EXTERNAL, ({ url }) => shell.openExternal(url));
   mainBridge.handle(MAIN_CHANNELS.APP_SHOW_IN_FOLDER, ({ path }) => shell.showItemInFolder(path));
   mainBridge.handle(MAIN_CHANNELS.APP_EDITORS_LIST, () => installedEditors());

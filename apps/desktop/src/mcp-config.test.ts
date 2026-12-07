@@ -15,7 +15,7 @@ import {
 } from "./mcp-config";
 
 const spec = {
-  url: "http://127.0.0.1:3274/mcp",
+  url: "http://127.0.0.1:3275/mcp",
   command: "/Applications/Diffusion Studio.app/Contents/Resources/cli/bin/dapi",
   args: ["mcp"],
 };
@@ -45,13 +45,13 @@ describe("per-agent entries", () => {
 describe("json configs", () => {
   it("creates the file from nothing", () => {
     const text = upsertServer(null, "mcpServers", { type: "http", url: spec.url });
-    expect(JSON.parse(text)).toEqual({ mcpServers: { diffusion: { type: "http", url: spec.url } } });
+    expect(JSON.parse(text)).toEqual({ mcpServers: { refraction: { type: "http", url: spec.url } } });
     expect(text.endsWith("\n")).toBe(true);
   });
 
   it("uses VS Code's root key", () => {
     const text = upsertServer(null, "servers", { type: "http", url: spec.url });
-    expect(JSON.parse(text)).toEqual({ servers: { diffusion: { type: "http", url: spec.url } } });
+    expect(JSON.parse(text)).toEqual({ servers: { refraction: { type: "http", url: spec.url } } });
     expect(readServer(text, "servers")).toEqual({ url: spec.url });
     // The same file read under the other root key has nothing of ours.
     expect(readServer(text, "mcpServers")).toBeNull();
@@ -59,7 +59,7 @@ describe("json configs", () => {
 
   it("uses OpenCode's root key and keeps the boolean flag", () => {
     const text = upsertServer(null, "mcp", { type: "remote", enabled: true, url: spec.url });
-    expect(JSON.parse(text)).toEqual({ mcp: { diffusion: { type: "remote", enabled: true, url: spec.url } } });
+    expect(JSON.parse(text)).toEqual({ mcp: { refraction: { type: "remote", enabled: true, url: spec.url } } });
     expect(readServer(text, "mcp")).toEqual({ url: spec.url });
   });
 
@@ -73,7 +73,7 @@ describe("json configs", () => {
     expect(after.numStartups).toBe(12);
     expect(after.projects).toEqual({ "/a": { allowedTools: [] } });
     expect(after.mcpServers.other).toEqual({ command: "x", args: [] });
-    expect(after.mcpServers.diffusion).toEqual({ url: spec.url });
+    expect(after.mcpServers.refraction).toEqual({ url: spec.url });
   });
 
   it("replaces a stdio entry with a URL entry, and reads either", () => {
@@ -81,7 +81,7 @@ describe("json configs", () => {
     expect(readServer(before, "mcpServers")).toEqual({ command: "/old/dapi", args: ["mcp"] });
     const after = upsertServer(before, "mcpServers", { type: "http", url: spec.url });
     expect(readServer(after, "mcpServers")).toEqual({ url: spec.url });
-    expect(JSON.parse(after).mcpServers.diffusion.command).toBeUndefined();
+    expect(JSON.parse(after).mcpServers.refraction.command).toBeUndefined();
   });
 
   it("reads the URL under each agent's key", () => {
@@ -98,13 +98,13 @@ describe("json configs", () => {
 
   it("treats an empty file as no config", () => {
     expect(readServer("", "mcpServers")).toBeNull();
-    expect(JSON.parse(upsertServer("  \n", "mcpServers", { url: spec.url }))).toEqual({ mcpServers: { diffusion: { url: spec.url } } });
+    expect(JSON.parse(upsertServer("  \n", "mcpServers", { url: spec.url }))).toEqual({ mcpServers: { refraction: { url: spec.url } } });
   });
 
   it("removes our entry and nothing else", () => {
     const before = JSON.stringify({
       numStartups: 12,
-      mcpServers: { other: { command: "x", args: [] }, diffusion: { type: "http", url: spec.url } },
+      mcpServers: { other: { command: "x", args: [] }, refraction: { type: "http", url: spec.url } },
     });
     const after = removeServer(before, "mcpServers");
     expect(after).not.toBeNull();
@@ -122,23 +122,23 @@ describe("json configs", () => {
 
 describe("toml configs (codex)", () => {
   it("appends a table to an existing config", () => {
-    const before = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "x"\n';
+    const before = 'model = "o3"\n\n[mcp_servers.diffusion]\nurl = "http://127.0.0.1:3274/mcp"\n';
     const after = upsertServer(before, "toml", { url: spec.url });
-    expect(after).toBe('model = "o3"\n\n[mcp_servers.other]\ncommand = "x"\n\n[mcp_servers.diffusion]\nurl = "http://127.0.0.1:3274/mcp"\n');
+    expect(after).toBe('model = "o3"\n\n[mcp_servers.diffusion]\nurl = "http://127.0.0.1:3274/mcp"\n\n[mcp_servers.refraction]\nurl = "http://127.0.0.1:3275/mcp"\n');
     expect(readServer(after, "toml")).toEqual({ url: spec.url });
   });
 
   it("replaces our table in place and leaves the next one alone", () => {
-    const before = '[mcp_servers.diffusion]\ncommand = "/old/dapi"\nargs = ["mcp"]\n\n[mcp_servers.other]\ncommand = "x"\n';
+    const before = '[mcp_servers.refraction]\ncommand = "/old/dapi"\nargs = ["mcp"]\n\n[mcp_servers.other]\ncommand = "x"\n';
     expect(readServer(before, "toml")).toEqual({ command: "/old/dapi", args: ["mcp"] });
     const after = upsertServer(before, "toml", { url: spec.url });
-    expect(after).toBe('[mcp_servers.diffusion]\nurl = "http://127.0.0.1:3274/mcp"\n[mcp_servers.other]\ncommand = "x"\n');
+    expect(after).toBe('[mcp_servers.refraction]\nurl = "http://127.0.0.1:3275/mcp"\n[mcp_servers.other]\ncommand = "x"\n');
     expect(readServer(after, "toml")).toEqual({ url: spec.url });
   });
 
   it("starts a file from nothing", () => {
     const text = upsertServer(null, "toml", { url: spec.url });
-    expect(text).toBe('[mcp_servers.diffusion]\nurl = "http://127.0.0.1:3274/mcp"\n');
+    expect(text).toBe('[mcp_servers.refraction]\nurl = "http://127.0.0.1:3275/mcp"\n');
   });
 
   it("escapes quotes and backslashes in stdio paths", () => {
@@ -160,7 +160,7 @@ describe("toml configs (codex)", () => {
   });
 
   it("removes our table from between others without leaving a gap", () => {
-    const before = 'model = "o3"\n\n[mcp_servers.diffusion]\nurl = "u"\n\n[mcp_servers.other]\ncommand = "x"\n';
+    const before = 'model = "o3"\n\n[mcp_servers.refraction]\nurl = "u"\n\n[mcp_servers.other]\ncommand = "x"\n';
     expect(removeServer(before, "toml")).toBe('model = "o3"\n\n[mcp_servers.other]\ncommand = "x"\n');
   });
 

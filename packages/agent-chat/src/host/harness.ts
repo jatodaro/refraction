@@ -22,7 +22,7 @@ import type { HostEnv } from "./env";
 
 export type ResumeCursor = { claude: { sessionId: string } } | { codex: { threadId: string } };
 
-export type McpConfig = { name: "diffusion"; url: string };
+export type McpConfig = { name: "refraction"; url: string };
 
 export type Emit = (event: ChatEvent) => void;
 
@@ -131,7 +131,7 @@ function firstLine(text: string): string {
   return line.length > 160 ? line.slice(0, 159) + "…" : line;
 }
 
-/** `mcp__diffusion__capture` → "capture"; anything else stays. */
+/** `mcp__refraction__capture` → "capture"; anything else stays. */
 export function toolTitle(name: string): string {
   const mcp = /^mcp__[^_]+(?:_[^_]+)*__(.+)$/.exec(name);
   return mcp ? mcp[1]! : name;
@@ -191,7 +191,7 @@ export class QuestionBox {
 export function chatInstructions(cwd: string, custom?: string): string {
   const base =
     `You are running in Diffusion Studio's chat panel. The open project is at \`${cwd}\`. ` +
-    "The `diffusion` MCP tools act on it live — use `capture`/`check` to verify edits. " +
+    "The `refraction` MCP tools act on it live — use `capture`/`check` to verify edits. " +
     "Before deleting or overwriting source media, or acting outside this folder, ask first with a question.";
   return custom ? `${base}\n\n${custom}` : base;
 }

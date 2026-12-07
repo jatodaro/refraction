@@ -34,7 +34,7 @@ beforeAll(async () => {
   host = await createAgentHost({
     token: "secret-token",
     dataDir: dir,
-    mcp: { name: "diffusion", url: "http://127.0.0.1:3274/mcp?client=chat" },
+    mcp: { name: "refraction", url: "http://127.0.0.1:3275/mcp?client=chat" },
     version: "0.0.0-test",
     harnesses: [fake],
     uploadDir: join(dir, "uploads"),

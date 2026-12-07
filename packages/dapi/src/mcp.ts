@@ -4,10 +4,11 @@
 
 // Where the app serves MCP over Streamable HTTP: a fixed loopback port, so
 // the URL is the same on every machine and can be written into an agent's
-// config once. 3274 spells "dapi" on a phone keypad. Loopback only; no token
+// config once. Refraction uses a separate port from Diffusion Studio. Loopback only; no token
 // — the server checks the Host header, which is what keeps browser pages
 // out, and anything else running as the user can already reach the app.
+export const MCP_SERVER_NAME = "refraction";
 export const MCP_HOST = "127.0.0.1";
-export const MCP_PORT = 3274;
+export const MCP_PORT = 3275;
 export const MCP_PATH = "/mcp";
 export const MCP_URL = `http://${MCP_HOST}:${MCP_PORT}${MCP_PATH}`;

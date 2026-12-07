@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { session, setSession, setSignInRequested } from "@/lib/hosted-access";
 import {
   createContext,
   createEffect,
@@ -57,7 +58,7 @@ const AuthContext = createContext<AuthContextValue>();
 const ELECTRON_AUTH_REDIRECT = 'https://app.diffusion.studio/auth/electron-callback.html';
 
 export function AuthProvider(props: { children: JSX.Element }) {
-  const [session, setSession] = createSignal<Session | null>(null);
+  createEffect(() => { if (session()) setSignInRequested(false); });
   const [isLoading, setIsLoading] = createSignal(true);
   onMount(() => {
     if (!supabase) {

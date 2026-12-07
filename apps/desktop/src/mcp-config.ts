@@ -2,6 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { MCP_SERVER_NAME as SERVER_NAME } from "@diffusionstudio/dapi";
+
+export { SERVER_NAME };
+
 // How the app's MCP server is written into each agent's config, as pure
 // text transforms: no file system, no Electron, so the merge rules are
 // testable. `mcp-install.ts` decides which files and does the I/O.
@@ -15,13 +19,6 @@
  */
 export type McpServerSpec = { url: string; command: string; args: string[] };
 
-/**
- * The key our entry lives under in every agent's server map, and so the
- * namespace an agent shows us under: `mcp__diffusion__<tool>` and
- * `/diffusion:<prompt>`. The same word as our URL scheme and the CLI's
- * primary name (`dapi` still works there too, as an alias).
- */
-export const SERVER_NAME = "diffusion";
 
 /** One agent's config entry: what its file format spells a server as. */
 export type ServerEntry = Record<string, string | string[] | boolean>;

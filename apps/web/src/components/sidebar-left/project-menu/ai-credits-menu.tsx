@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import { useNavigate } from "@solidjs/router";
 import {
   DropdownMenuItem,
@@ -40,6 +41,7 @@ export function AiCreditsMenu() {
   };
 
   const openAiCredits = () => {
+    if (!requestHostedAccess()) return;
     (document.activeElement as HTMLElement)?.blur?.();
     navigate("/?dashboard=billing");
   };

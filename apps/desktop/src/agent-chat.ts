@@ -38,7 +38,7 @@ function spawn(): void {
       config: {
         token,
         dataDir: options!.dataDir,
-        mcp: options!.mcpUrl ? { name: "diffusion", url: options!.mcpUrl } : null,
+        mcp: options!.mcpUrl ? { name: "refraction", url: options!.mcpUrl } : null,
         version: options!.version,
         allowedOrigins: app.isPackaged ? ["file://", "null"] : ["file://", "null", DEV_ORIGIN],
       },

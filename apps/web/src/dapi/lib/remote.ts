@@ -4,6 +4,7 @@
 
 /** The API as the tools call it: signed in, its failures as tool errors. */
 
+import { setSignInRequested } from "@/lib/hosted-access";
 import { DapiError } from "@diffusionstudio/dapi";
 import { TRPCClientError } from "@trpc/client";
 
@@ -14,7 +15,8 @@ import type { DapiErrorCode } from "@diffusionstudio/dapi";
 export async function requireSignIn(): Promise<void> {
   const session = await supabase?.auth.getSession();
   if (!session?.data.session) {
-    throw new DapiError("sign-in-required", "Generating needs a Diffusion Studio account — sign in to the app first.");
+    setSignInRequested(true);
+    throw new DapiError("sign-in-required", "Sign in to Diffusion Studio in the Refraction window, then retry this hosted action.");
   }
 }
 

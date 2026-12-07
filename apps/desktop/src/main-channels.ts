@@ -9,6 +9,7 @@
 //
 // Tool calls from the MCP server use their own wire (DAPI_WIRE in
 // @diffusionstudio/dapi), in the other direction: main asks, the renderer answers.
+import type { Transcript } from "@diffusionstudio/api-contract";
 import type { LogEntry, ScreenshotResult } from "@diffusionstudio/dapi";
 import type { SourceEdit, WriteResult } from "./edit-types";
 import type { AgentId } from "./mcp-config";
@@ -30,6 +31,9 @@ export type MainWireChannel = (typeof MAIN_WIRE)[keyof typeof MAIN_WIRE];
 // answered by the renderer's handlers (apps/web/src/dapi).
 export const MAIN_CHANNELS = {
   // Renderer→Main requests
+  WHISPER_TRANSCRIBE: "whisper:transcribe",
+  WHISPER_CANCEL: "whisper:cancel",
+  CODEX_IMAGE: "codex:image",
   APP_OPEN_EXTERNAL: "app:open-external",
   APP_SHOW_IN_FOLDER: "app:show-in-folder",
   APP_EDITORS_LIST: "app:editors-list",
@@ -187,6 +191,9 @@ export type DeepLinkChannel =
   typeof MAIN_CHANNELS.AUTH_CALLBACK | typeof MAIN_CHANNELS.CHECKOUT_CALLBACK;
 
 export type MainRequestMap = {
+  [MAIN_CHANNELS.WHISPER_TRANSCRIBE]: { request: { id: string; bytes: Uint8Array }; response: Transcript };
+  [MAIN_CHANNELS.WHISPER_CANCEL]: { request: { id: string }; response: void };
+  [MAIN_CHANNELS.CODEX_IMAGE]: { request: { prompt: string; references: Uint8Array[] }; response: Uint8Array };
   [MAIN_CHANNELS.APP_OPEN_EXTERNAL]: {
     request: { url: string };
     response: void;

@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { createSignal, Show } from 'solid-js';
+import { createSignal, onMount, Show } from 'solid-js';
 import { toast } from 'somoto';
 
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ function OAuthButton(props: OAuthButtonProps) {
  */
 const PASSWORD_ACCOUNT_EMAIL = /^[^@\s]+\+[^@\s]+@diffusion\.studio$/i;
 
-export function LoginPage() {
+export function LoginPage(props: { onDismiss?: () => void }) {
   const auth = useAuth();
   const isFullscreen = useFullscreenState();
   const [email, setEmail] = createSignal('');
@@ -80,7 +80,7 @@ export function LoginPage() {
   };
 
 
-  return (
+  const content = (
     <div class="flex flex-col bg-background fixed inset-0 z-999">
       <Show when={!!window.desktop && !isFullscreen()}>
         <div class="absolute inset-x-0 top-0 h-10 z-20" style="-webkit-app-region: drag;" />
@@ -101,7 +101,7 @@ export function LoginPage() {
                   Sign in or sign up
                 </h2>
                 <p class="text-xs text-muted-foreground">
-                  Choose your preferred method
+                  {props.onDismiss ? 'Use your Diffusion Studio account for this hosted feature.' : 'Choose your preferred method'}
                 </p>
               </div>
 
@@ -176,6 +176,9 @@ export function LoginPage() {
             </form>
           </div>
 
+          <Show when={props.onDismiss}>
+            <Button variant="secondary" onClick={() => props.onDismiss?.()}>Continue locally</Button>
+          </Show>
           <DevAuthCodeInput />
 
           <span class="px-1 text-center text-xs text-muted-foreground">
@@ -202,5 +205,14 @@ export function LoginPage() {
         </div>
       </div>
     </div>
+  );
+  if (!props.onDismiss) return content;
+  let dialog!: HTMLDialogElement;
+  onMount(() => dialog.showModal());
+  return (
+    <dialog ref={dialog} aria-label="Sign in" onCancel={() => props.onDismiss?.()}
+      onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}>
+      {content}
+    </dialog>
   );
 }

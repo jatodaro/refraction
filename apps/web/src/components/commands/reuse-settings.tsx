@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import { toast } from "somoto";
 import { api } from "@/lib/api";
 import { useCommand } from "@/context/commands";
@@ -22,7 +23,7 @@ export function ReuseSettingsCommand() {
 
   const reuse = async () => {
     const id = jobId();
-    if (!id) return;
+    if (!id || !requestHostedAccess()) return;
 
     try {
       const config = toConfig((await api.jobs.get.query({ id })).request);

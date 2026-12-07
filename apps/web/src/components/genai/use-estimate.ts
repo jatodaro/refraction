@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { session } from "@/lib/hosted-access";
 import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 import { createStore } from "solid-js/store";
 import { api } from "@/lib/api";
@@ -36,6 +37,7 @@ const pending = new Set<string>();
  * is back. A request the API couldn't price is asked again on a later read.
  */
 export function priceOf(config: GenerationConfig): number | undefined {
+  if (!session()) return undefined;
   const request = estimateRequest(config);
   if (!request) return undefined;
   const key = JSON.stringify(request);
@@ -63,6 +65,7 @@ let catalogRequested = false;
  * the price list is in, and for a model priced by something else.
  */
 export function chargeOf(model: ModelId, seconds?: number): number | undefined {
+  if (!session()) return undefined;
   if (!catalogRequested) {
     catalogRequested = true;
     api.models.list.query().then(setCatalog, () => (catalogRequested = false));

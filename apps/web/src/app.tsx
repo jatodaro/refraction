@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { signInRequested, setSignInRequested } from "@/lib/hosted-access";
 import { Router, HashRouter, Route, useLocation } from '@solidjs/router';
 import { ColorModeProvider } from '@kobalte/core';
 import { Show, createEffect, createMemo, type JSX } from 'solid-js';
@@ -28,6 +29,7 @@ import { DashboardPage } from '@/pages/dashboard';
 
 function AuthGate(props: { children: JSX.Element }) {
   const auth = useAuth();
+  if (window.desktop) return props.children;
 
   return (
     <Show when={!auth.isLoading()}>
@@ -45,7 +47,7 @@ function BootSplash() {
   const auth = useAuth();
 
   createEffect(() => {
-    if (auth.isLoading()) return;
+    if (!window.desktop && auth.isLoading()) return;
     document.getElementById('boot-splash')?.remove();
   });
 
@@ -105,6 +107,9 @@ function App() {
               <UpgradeDialog />
               <PurchaseSuccess />
               <EditorApi />
+              <Show when={signInRequested()}>
+                <LoginPage onDismiss={() => setSignInRequested(false)} />
+              </Show>
             </CommandsProvider>
           </AuthProvider>
           <Toaster />

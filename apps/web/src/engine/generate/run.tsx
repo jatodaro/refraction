@@ -18,12 +18,15 @@
  * and a job that fails leaves no trace but the toast saying why.
  */
 
+import { requestHostedAccess } from "@/lib/hosted-access";
 import { Audio, ImagePaint, Rect, VideoPaint, authoredElement, renderAuthored } from '@diffusionstudio/reconciler';
 import { AssetId, Cache, getCameraMatrix, getNextName, getParentEntity, Library, Paint, revealRect, Root, Selected, Size, Source } from '@diffusionstudio/runtime';
 import { assetName } from '@diffusionstudio/assets';
 import { TRPCClientError } from '@trpc/client';
 import { toast } from 'somoto';
 
+import { mainBridge } from "@/lib/ipc";
+import { MAIN_CHANNELS } from "@desktop/main-channels";
 import { jobFailure, runJob } from '@/lib/jobs';
 import { uploadFile } from '@/lib/uploads';
 
@@ -85,8 +88,10 @@ class Progress {
 export async function generate(
 	world: World,
 	output: GenerationOutput,
-	request: GenerateRequestInput | (() => Promise<GenerateRequestInput>),
+	request: GenerateRequestInput | (() => Promise<GenerateRequestInput>) | { codexPrompt: string; referenceIds: string[] },
 ): Promise<void> {
+	const codex = typeof request === 'object' && 'codexPrompt' in request;
+	if (!codex && !requestHostedAccess()) return;
 	const library = world.get(Library);
 	const root = world.get(Root);
 	if (!library || !root?.get(Source)?.value) {
@@ -114,7 +119,7 @@ export async function generate(
 		const [entity] = editor.insertElement(root, () => (
 			<Rect {...proportions} x={x} y={y} width={width} height={height} />
 		));
-		const placeholder = entity && trackPlaceholder(world, entity, progress.state);
+		const placeholder = entity && trackPlaceholder(world, entity, codex ? () => ({ label: 'Generating with Codex' }) : progress.state);
 		if (!placeholder) continue;
 		inserted.push(entity);
 		placeholders.push(placeholder);
@@ -122,10 +127,23 @@ export async function generate(
 	if (inserted.length) editor.select(inserted);
 
 	try {
-		const job = await runJob(typeof request === 'function' ? await request() : request, progress.update);
-		if (job.status !== 'succeeded') throw new Error(jobFailure(job));
-
-		const results = await Promise.all(job.assets.map((file) => storeResult(library, job, file)));
+		let results: Asset[];
+		if (codex) {
+			const references = await Promise.all(request.referenceIds.map(async id => {
+				const asset = library.get(id);
+				if (!asset || asset.type !== 'IMAGE') throw new Error('A reference image is missing.');
+				const file = await library.file(asset);
+				if (file.size > 32 * 1024 * 1024) throw new Error('Reference images must be under 32 MB.');
+				return new Uint8Array(await file.arrayBuffer());
+			}));
+			const bytes = await mainBridge.call(MAIN_CHANNELS.CODEX_IMAGE, { prompt: request.codexPrompt, references });
+			const image = new Blob([new Uint8Array(bytes)], { type: 'image/png' });
+			results = [await library.store(image, { name: 'Codex image.png' })];
+		} else {
+			const job = await runJob(typeof request === 'function' ? await request() : request, progress.update);
+			if (job.status !== 'succeeded') throw new Error(jobFailure(job));
+			results = await Promise.all(job.assets.map((file) => storeResult(library, job, file)));
+		}
 		let orphaned = 0;
 		placeholders.forEach((placeholder, index) => {
 			const entity = placeholder.entity();
@@ -155,6 +173,7 @@ export async function transform(
 	title: string,
 	request: (input: AssetRef) => GenerateRequestInput,
 ): Promise<void> {
+	if (!requestHostedAccess()) return;
 	const library = world.get(Library);
 	const input = library?.get(media.paint.get(AssetId)?.value ?? '');
 	if (!library || !input) {

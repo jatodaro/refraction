@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { MCP_HOST, MCP_PATH, MCP_PORT, isDapiError, tools } from "@diffusionstudio/dapi";
+import { MCP_SERVER_NAME, MCP_HOST, MCP_PATH, MCP_PORT, isDapiError, tools } from "@diffusionstudio/dapi";
 import { mainHandlers } from "./handlers";
 import { DapiHttpServer } from "./http";
 import { instructions } from "./docs";
@@ -15,13 +15,6 @@ import type { LogEntry } from "@diffusionstudio/dapi";
 import type { AppWindow, MainContext, MainToolName } from "./handler";
 import type { RendererHost } from "./renderer-calls";
 
-/**
- * The name the server introduces itself with, and so the namespace an agent
- * shows the tools under: `mcp__diffusion__<tool>`. The same word as our URL
- * scheme and the CLI's primary name (`dapi` still works there too, as an
- * alias).
- */
-const SERVER_NAME = "diffusion";
 
 export type DapiServerDeps = {
   version: string;
@@ -100,7 +93,7 @@ export class DapiServer {
     this.instructionsText ??= instructions(this.deps.docsDir);
     // `name` is the machine identity, and matches the key we write into agent
     // configs; `title` is what a client shows a person.
-    const session = new McpServer({ name: SERVER_NAME, title: "Diffusion Studio", version: this.deps.version }, { instructions: this.instructionsText });
+    const session = new McpServer({ name: MCP_SERVER_NAME, title: "Refraction", version: this.deps.version }, { instructions: this.instructionsText });
     serveCatalog(session, async (tool, args, signal) => {
       const release = this.deps.window.hold();
       const startedAt = performance.now();

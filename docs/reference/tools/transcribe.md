@@ -1,6 +1,6 @@
 # transcribe
 
-Transcribe the speech in a video or audio file and write the timed transcript to a JSON file, with word-level start/end times in seconds and speaker labels; returns the file's path and its segment and word counts. Commonly useful for footage with speakers (talking head, interview), where the word times let you cut on a line. A transcript marks only speech; the gaps are not necessarily silent (music, score, applause).
+Transcribe a video, audio file, or scene mix locally with OpenAI Whisper and write the timed transcript to a JSON file, with word-level start/end times in seconds; returns the file's path and its segment and word counts. Commonly useful for footage with speakers (talking head, interview), where the word times let you cut on a line. A transcript marks only speech; the gaps are not necessarily silent (music, score, applause).
 
 | | |
 | --- | --- |
@@ -12,9 +12,12 @@ Transcribe the speech in a video or audio file and write the timed transcript to
 | Field | Type | CLI | Description |
 | --- | --- | --- | --- |
 | `path` | `string`, required | `<path>` | absolute file path or URL (works with or without an open project), or a library path like `b-roll/clip.mp4` (needs an open project) |
+| `scene` | `--scene <id>` | transcribe the open scene’s audible mix in scene time; supply either a path or a scene |
 | `output` | `string` | `-o, --output <path>` | absolute path to write the transcript JSON to (default: a fresh file under the system temp dir) |
 
-Times are in **seconds** of source/content time. An `output` naming an existing directory gets a fresh `dapi-transcript-*.json` inside it. The whole asset is transcribed once per app session (cached in memory, keyed by file content; an app restart or an edited file re-transcribes). Every call writes the file again, so a cached transcript returns at once. Only the audio is uploaded: a video's audio track is copied out (or encoded to Opus when its codec has no audio-only container), so the picture never leaves the machine.
+Times are in **seconds** of source/content time. An `output` naming an existing directory gets a fresh `dapi-transcript-*.json` inside it. The whole asset is transcribed once per app session (cached in memory, keyed by file content; an app restart or an edited file re-transcribes). Every call writes the file again, so a cached transcript returns at once. Whisper runs on the desktop and processes the extracted audio locally. It returns word timings without speaker identification. The desktop **Generate captions** command uses the same recognizer on the scene mix.
+
+The desktop process needs the OpenAI `whisper` CLI and `ffmpeg` on PATH. By default it uses the cached multilingual `large-v3-turbo.pt` under `~/.cache/whisper` (or the Whisper folder under `XDG_CACHE_HOME`). Set `REFRACTION_WHISPER_MODEL` to the absolute path of another downloaded Whisper checkpoint to use it.
 
 ## Output
 

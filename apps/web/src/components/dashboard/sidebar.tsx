@@ -158,10 +158,10 @@ export function DashboardSidebarUser(props: DashboardSidebarUserProps) {
 
   const displayName = () => {
     const user = auth.user();
-    return user?.user_metadata?.full_name || user?.email || "User";
+    return user?.user_metadata?.full_name || user?.email || "Local workspace";
   };
 
-  const planLabel = () => `${planName(auth.plan())} Plan`;
+  const planLabel = () => auth.isAuthenticated() ? `${planName(auth.plan())} Plan` : "Settings";
 
   const initial = () => displayName().charAt(0).toUpperCase();
   const avatarUrl = useAvatar();

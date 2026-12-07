@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { requestHostedAccess, session } from "@/lib/hosted-access";
 import { createMemo } from "solid-js";
 import { Separator } from "@/components/ui/separator";
 import { useCommand, useCommands } from "@/context/commands";
@@ -43,6 +44,7 @@ function RerunBar() {
   const generated = createMemo(() => media().find((entry) => entry.asset?.job !== undefined)?.node);
 
   const confirm = () => {
+    if (!requestHostedAccess()) return;
     const job = firstJob();
     if (!job) return;
     rerun(job.request);
@@ -59,7 +61,7 @@ function RerunBar() {
       <ActionBarCredits credits={firstJob()?.credits} />
       <Separator orientation="vertical" class="min-h-5" />
       <ActionBarCancel onCancel={close} />
-      <ActionBarConfirm disabled={!firstJob()} onConfirm={confirm} hint="Rerun" />
+      <ActionBarConfirm disabled={!!session() && !firstJob()} onConfirm={confirm} hint="Rerun" />
     </ActionBar>
   );
 }

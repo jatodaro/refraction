@@ -170,10 +170,11 @@ program
 program
   .command("transcribe")
   .description(describe("transcribe"))
-  .argument("<path>", field("transcribe", "path"))
+  .argument("[path]", field("transcribe", "path"))
+  .option("--scene <id>", field("transcribe", "scene"))
   .option("-o, --output <path>", field("transcribe", "output"))
-  .action((ref: string, opts: Omit<ToolInput<"transcribe">, "path">) =>
-    run("transcribe", { path: assetPath(ref), ...opts, output: opts.output && resolve(opts.output) }),
+  .action((ref: string | undefined, opts: Omit<ToolInput<"transcribe">, "path">) =>
+    run("transcribe", { path: ref && assetPath(ref), ...opts, output: opts.output && resolve(opts.output) }),
   );
 
 program

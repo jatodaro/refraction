@@ -24,6 +24,7 @@ import { installedEditors, openInEditor } from "./editors";
 import { AppTray } from "./tray";
 import { WindowHost } from "./window-host";
 import { handleSquirrelEvent } from "./squirrel";
+import { registerTakeReview } from "./take-review";
 import { mainBridge } from "./main-manager";
 import { MAIN_CHANNELS } from "./main-channels";
 import {
@@ -375,6 +376,7 @@ if (squirrelLaunch) {
     windows.show();
   });
 
+  registerTakeReview(() => windows.hold());
   const transcriptions = new Map<string, AbortController>();
   mainBridge.handle(MAIN_CHANNELS.WHISPER_TRANSCRIBE, async ({ id, bytes }, event) => {
     const controller = new AbortController();

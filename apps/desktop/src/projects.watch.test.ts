@@ -8,7 +8,7 @@
 
 import { tmpdir } from "node:os";
 import { mkdir, mkdtemp, open, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MAIN_CHANNELS, MAIN_WIRE } from "./main-channels";
@@ -116,6 +116,21 @@ describe("watchProject", () => {
     changed = [];
     await rm(file);
     await waitFor("notes.txt");
+  });
+
+  it("reports creation and deletion of a child named after the watched directory", async () => {
+    const name = basename(dir);
+    const file = join(dir, name);
+    await writeFile(file, "same name as the project");
+    await waitFor(name);
+
+    // Start watching again with that child already present.
+    unwatchProject(dir);
+    watchProject(window, dir);
+    await settle();
+    changed = [];
+    await rm(file);
+    await waitFor(name);
   });
 
   it("ignores the temp files an atomic write leaves in the folder", async () => {

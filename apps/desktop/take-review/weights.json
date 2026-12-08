@@ -1,0 +1,162 @@
+[
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "chat_template.jinja",
+    "size": 6519,
+    "hash": "1efcce1402ae5d1d61d4a4cf56accea5921251cf",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "chat_template.json",
+    "size": 6772,
+    "hash": "339ecf8a9f1ac161a9b59f833c85e6d92146b78c",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "config.json",
+    "size": 16672,
+    "hash": "88a5fc3ed13e45f833503ca8bfbf4ab13b51e0c0",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "generation_config.json",
+    "size": 146,
+    "hash": "59f9fe8f7db6b35dc244fc7eb52743b31533bbb5",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model-00001-of-00005.safetensors",
+    "size": 5363303245,
+    "hash": "997df794e8e13adcf16e97d7c7aec08094295bb7d4da79324b9f9c0383ff4d43",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model-00002-of-00005.safetensors",
+    "size": 5364688314,
+    "hash": "d57567ed6e60c908d1d6d25c2dd0a3d8fc6377f0306ec6cdcd3c54c25e6435fa",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model-00003-of-00005.safetensors",
+    "size": 5364688323,
+    "hash": "177ff73def79a840826e1ab60eb409383a0e6e8225d356953e9fb6be59527ccc",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model-00004-of-00005.safetensors",
+    "size": 5364071644,
+    "hash": "c6e4afdceaf6e6db02d2e749c67f9348954befd55ba981266cf22f9ec37288aa",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model-00005-of-00005.safetensors",
+    "size": 368325851,
+    "hash": "cf2a42cd040380fea10cc426417a5f8a940e01a401104aa86d941c4ed6db9864",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "model.safetensors.index.json",
+    "size": 357111,
+    "hash": "fd92d401e1d622b2c89fc2e0db36246c3ef2c467",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "preprocessor_config.json",
+    "size": 603,
+    "hash": "7df5b45379044a680218cb2b7ed4d01a6633f537",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "processor_config.json",
+    "size": 3243,
+    "hash": "021c853a7ad1f503c83ba73ea2bc7b7181dcb535",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "tokenizer.json",
+    "size": 11424250,
+    "hash": "3e2e6634df4dee0f64d320baca03c7e305b3dd2802da11a691be423301348e41",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "tokenizer_config.json",
+    "size": 1876,
+    "hash": "cb88c78d61e6ccd249d5d8e7fdd7c6e64236a904",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mlx-community/Qwen3-Omni-30B-A3B-Instruct-4bit",
+    "rev": "93b3cbddd65ed4babff8f22fba491cdba7a21778",
+    "name": "vocab.json",
+    "size": 2776833,
+    "hash": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "folder": "qwen"
+  },
+  {
+    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "name": "config.json",
+    "size": 2263,
+    "hash": "0351d1d6870005e865747b781b5d7c23ea0459cd",
+    "folder": "alignment"
+  },
+  {
+    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "name": "model.bin",
+    "size": 1617884929,
+    "hash": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+    "folder": "alignment"
+  },
+  {
+    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "name": "preprocessor_config.json",
+    "size": 340,
+    "hash": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+    "folder": "alignment"
+  },
+  {
+    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "name": "tokenizer.json",
+    "size": 2710337,
+    "hash": "17456db595adc78a973f97d69d8cb50bc87c0b1c",
+    "folder": "alignment"
+  },
+  {
+    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "name": "vocabulary.json",
+    "size": 1068114,
+    "hash": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
+    "folder": "alignment"
+  }
+]

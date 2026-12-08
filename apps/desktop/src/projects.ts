@@ -5,7 +5,7 @@
 import { app, dialog, shell, type BrowserWindow } from "electron";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { watch, type FSWatcher } from "node:fs";
+import { existsSync, watch, type FSWatcher } from "node:fs";
 import { cp, mkdir, readdir, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -1424,6 +1424,14 @@ export function watchProject(window: BrowserWindow | null, dir: string): void {
       })
       .catch(() => { });
   });
+  // On macOS a notification about the watched directory itself can arrive
+  // with its basename as the filename. Seed the missing child's state so that
+  // this isn't reported as a deletion. A real child with that same name
+  // still follows the usual create, change and delete path.
+  if (process.platform === "darwin") {
+    const child = join(dir, basename(dir));
+    if (!existsSync(child)) known.set(child, ABSENT);
+  }
   watcher.on("error", () => unwatchProject(dir));
   watchers.set(dir, watcher);
 }

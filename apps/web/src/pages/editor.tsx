@@ -15,6 +15,11 @@ import { createEffect, onCleanup, untrack } from 'solid-js';
 import { toast } from 'somoto';
 import { useWorld } from '@diffusionstudio/koota-solid';
 import { mount } from '@diffusionstudio/reconciler';
+import { AssetId, Computed, Source, getActiveEntity, store } from '@diffusionstudio/runtime';
+import { insertAsset } from '@/engine/insert-asset';
+import { insertAssetsInNewScene } from '@/engine/new-scene';
+import { mainBridge } from '@/lib/ipc';
+import { MAIN_CHANNELS as C } from '@desktop/main-channels';
 import { getDocumentEditor } from '@/engine/editor';
 import { getEditHistory } from '@/engine/history';
 import { setInspectEntries } from '@/engine/inspect';
@@ -59,6 +64,45 @@ export function EditorPage() {
     const library = attachLibrary(world, dir);
     // The project's own settings (package.json `diffusion`), next to the scene.
     const config = attachProjectConfig(world, dir);
+
+    // Import through the same library and document editor used by a timeline drop.
+    // Snapshot placement before probing the movie, which may take time for a 4K clip.
+    let deliveries = Promise.resolve();
+    const deliverRecordings = () => {
+      if (!mounted || disposed || window.desktop?.platform !== "darwin") return;
+      deliveries = deliveries.then(async () => {
+        if (disposed || !mounted) return;
+        const movies = await mainBridge.call(C.RECORDING_PENDING, { dir });
+        for (const movie of movies) {
+          if (disposed || !mounted) return;
+          const currentMount: Mount = mounted;
+          const parent = getActiveEntity(world);
+          const start = parent ? store(world, Computed).localTimeInSeconds[parent.id()] ?? 0 : 0;
+          const { assets: [asset], failed } = await library.import([movie], { name: "Screen recording.mp4" });
+          if (!asset) throw failed[0]?.error ?? new Error("Could not open the saved movie.");
+          await library.flush();
+          if (disposed || currentMount !== mounted) return;
+          // A reopened project can replay a delivery if the app closed before acknowledgement.
+          const alreadyPlaced = world.query(AssetId).some(entity => entity.get(AssetId)?.value === asset.id);
+          if (!alreadyPlaced) {
+            const clip = parent
+              ? parent.isAlive() && insertAsset(world, asset, { parent, start })
+              : insertAssetsInNewScene(world, [asset], { start });
+            if (!clip) throw new Error("The destination scene is no longer available.");
+            const source = clip.get(Source)?.value;
+            if (!source || !await writer?.insertionSaved(source)) {
+              throw new Error("The timeline edit could not be saved.");
+            }
+          }
+          await mainBridge.call(C.RECORDING_INSERTED, { dir, movie });
+        }
+      }).catch(error => {
+        if (!disposed) toast.error("Could not add the screen recording", { description: error.message });
+      });
+    };
+    const stopRecordingListener = mainBridge.handle(C.RECORDING_AVAILABLE, event => {
+      if (event.dir === dir) deliverRecordings();
+    });
 
     const unmount = (): void => {
       // Before the entities go: what the editor changed is still owed to the
@@ -133,6 +177,7 @@ export function EditorPage() {
 
       try {
         applyBundle(result.code);
+        deliverRecordings();
         // What an export renders a second time, and the next open's head
         // start (see `rememberProjectBundle`) — recorded only once it has
         // actually mounted, so the record never runs ahead of the canvas.
@@ -174,6 +219,7 @@ export function EditorPage() {
 
     onCleanup(() => {
       disposed = true;
+      stopRecordingListener();
       captureProjectCover(dir, engine.snapshot());
       refreshProject(dir);
       unwatch();

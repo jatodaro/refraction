@@ -33,3 +33,24 @@ with tempfile.TemporaryDirectory() as scratch:
             assert all(distance(pictures[0], frame) < 2 for frame in pictures[:25])
             assert distance(pictures[0], pictures[25]) > 3
         print(f"{name}: verified {count} consecutive 60 fps frame timestamps")
+
+    # Each picture has a different luma. Alternate timestamps on opposite
+    # sides of the half-frame boundary, like the variable-refresh input trace.
+    jitter = Path(scratch) / "jitter-input.mp4"
+    aligned = Path(scratch) / "jitter-output.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "nullsrc=s=160x96:r=60:d=2,geq=lum=30+3*N:cb=128:cr=128",
+                    "-vf", "settb=1/60000,setpts='N*1000+if(between(N,1,58),if(mod(N,2),700,300),0)'",
+                    "-enc_time_base", "1/60000", "-fps_mode", "vfr", "-c:v", "libx264",
+                    "-frames:v", "61", "-bf", "0", "-movie_timescale", "60000", str(jitter)], check=True)
+    subprocess.run([helper, "--finalize", jitter, aligned], check=True, timeout=30)
+
+    def luma(path):
+        return subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-vf",
+            "crop=2:2:0:0,extractplanes=y,setpts=N/60/TB", "-fps_mode", "passthrough", "-f", "rawvideo", "-"])[::4]
+
+    # The extra terminal packet delimits the last of the 60 measured pictures.
+    original, encoded = luma(jitter)[:60], luma(aligned)[:60]
+    assert len(original) == len(encoded) == 60, (len(original), len(encoded))
+    assert len(set(encoded)) == 60 and all(abs(a - b) <= 1 for a, b in zip(original, encoded))
+    print("jitter: all 60 input pictures preserved in order")

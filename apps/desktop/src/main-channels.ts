@@ -33,6 +33,9 @@ export type MainWireChannel = (typeof MAIN_WIRE)[keyof typeof MAIN_WIRE];
 // answered by the renderer's handlers (apps/web/src/dapi).
 export const MAIN_CHANNELS = {
   // Renderer→Main requests
+  RECORDING_AVAILABLE: "recording:available",
+  RECORDING_PENDING: "recording:pending",
+  RECORDING_INSERTED: "recording:inserted",
   RECORDING_STATUS: "recording:status",
   RECORDING_START: "recording:start",
   RECORDING_STOP: "recording:stop",
@@ -202,6 +205,8 @@ export type DeepLinkChannel =
   typeof MAIN_CHANNELS.AUTH_CALLBACK | typeof MAIN_CHANNELS.CHECKOUT_CALLBACK;
 
 export type MainRequestMap = {
+  [MAIN_CHANNELS.RECORDING_PENDING]: { request: { dir: string }; response: string[] };
+  [MAIN_CHANNELS.RECORDING_INSERTED]: { request: { dir: string; movie: string }; response: void };
   [MAIN_CHANNELS.RECORDING_STATUS]: { request: void; response: RecordingState };
   [MAIN_CHANNELS.RECORDING_START]: { request: void; response: void };
   [MAIN_CHANNELS.RECORDING_STOP]: { request: void; response: void };
@@ -405,6 +410,7 @@ export type FsStat = { size: number; mtime: number };
 export type MainRequestChannel = keyof MainRequestMap;
 
 export type MainEventMap = {
+  [MAIN_CHANNELS.RECORDING_AVAILABLE]: { dir: string };
   [MAIN_CHANNELS.RECORDING_CHANGE]: RecordingState;
   [MAIN_CHANNELS.AUTH_CALLBACK]: { url: string };
   [MAIN_CHANNELS.CHECKOUT_CALLBACK]: { url: string };

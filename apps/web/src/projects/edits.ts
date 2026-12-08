@@ -51,6 +51,13 @@ class EditWriter {
 	private sent: UnrollEdit[] = [];
 	private timer: ReturnType<typeof setTimeout> | undefined;
 	private disposed = false;
+	private insertReceipts = new Map<string, (saved: boolean) => void>();
+
+	/** Resolves when a just-inserted element has made it to the project file. */
+	public insertionSaved(source: string): Promise<boolean> {
+		if (!this.inserts.has(source)) return Promise.resolve(false);
+		return new Promise(resolve => this.insertReceipts.set(source, resolve));
+	}
 
 	public constructor(dir: string, world: World) {
 		this.dir = dir;
@@ -106,6 +113,8 @@ class EditWriter {
 		// The last edits still belong in the file, even though the entities
 		// they came from are on their way out.
 		this.flush();
+		for (const resolve of this.insertReceipts.values()) resolve(false);
+		this.insertReceipts.clear();
 		this.disposed = true;
 	}
 
@@ -134,6 +143,9 @@ class EditWriter {
 		// now is naming, and it goes from there by name.
 		if (!this.inserts.has(edit.source)) this.removes.add(edit.source);
 		for (const source of doomed) {
+			// Undoing an insert before the debounce expires also completes its delivery.
+			this.insertReceipts.get(source)?.(true);
+			this.insertReceipts.delete(source);
 			this.inserts.delete(source);
 			this.pending.delete(source);
 			this.texts.delete(source);
@@ -242,9 +254,20 @@ class EditWriter {
 		this.texts = heldTexts;
 		this.removes = heldRemoves;
 
+		const receipts = edits.flatMap(edit => {
+			if (edit.kind !== 'insert') return [];
+			const resolve = this.insertReceipts.get(edit.source);
+			if (!resolve) return [];
+			this.insertReceipts.delete(edit.source);
+			return [{ source: edit.source, resolve }];
+		});
 		writeProject(this.dir, edits)
-			.then((result) => this.report(result))
+			.then((result) => {
+				for (const { source, resolve } of receipts) resolve(!!result.ids?.[source] && !result.error);
+				this.report(result);
+			})
 			.catch((error: unknown) => {
+				for (const { resolve } of receipts) resolve(false);
 				toast.error('Could not write to the project', { description: message(error) });
 			});
 	}

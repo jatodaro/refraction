@@ -22,6 +22,7 @@ import { configureAnalytics, countCanvasEdits, startAnalytics, track } from "./a
 import { setupAppMenu } from "./menu";
 import { clipboardPaths } from "./clipboard";
 import { installedEditors, openInEditor } from "./editors";
+import { RecordingImports } from "./recording-imports";
 import { ScreenRecorder } from "./screen-recorder";
 import { AppTray } from "./tray";
 import { WindowHost } from "./window-host";
@@ -156,14 +157,33 @@ const windows = new WindowHost({
 
 const recordingsDirectory = () => join(app.getPath("videos"), "Refraction Recordings");
 const recordingError = (message: string) => dialog.showErrorBox("Screen recording", message);
+const recordingImports = new RecordingImports(() => join(app.getPath("userData"), "recording-imports"));
+let releaseRecordingWindow: (() => void) | undefined;
+let recordingProject: string | null = null;
 const recorder = new ScreenRecorder(
   process.platform === "darwin" && Number.parseInt(process.getSystemVersion(), 10) >= 15,
   join(app.isPackaged ? process.resourcesPath : __dirname, "record-screen"), recordingsDirectory,
   state => {
+    if (state === "starting") {
+      recordingProject = lastProject;
+      releaseRecordingWindow = windows.hold();
+    }
+    if (state === "stopping") recordingProject = lastProject ?? recordingProject;
+    if (state === "idle") {
+      releaseRecordingWindow?.();
+      releaseRecordingWindow = undefined;
+      recordingProject = null;
+    }
     tray.refresh();
     mainBridge.emit(mainWindow, MAIN_CHANNELS.RECORDING_CHANGE, state);
   },
   recordingError,
+  movie => {
+    const dir = recordingProject ?? lastProject;
+    if (!dir) return;
+    recordingImports.add(dir, movie);
+    mainBridge.emit(mainWindow, MAIN_CHANNELS.RECORDING_AVAILABLE, { dir });
+  },
 );
 
 async function showRecordings() {
@@ -402,6 +422,8 @@ if (squirrelLaunch) {
     windows.show();
   });
 
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_PENDING, ({ dir }) => recordingImports.list(dir));
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_INSERTED, ({ dir, movie }) => recordingImports.acknowledge(dir, movie));
   mainBridge.handle(MAIN_CHANNELS.RECORDING_STATUS, () => recorder.state);
   mainBridge.handle(MAIN_CHANNELS.RECORDING_START, (_, event) => {
     const frame = event.senderFrame;

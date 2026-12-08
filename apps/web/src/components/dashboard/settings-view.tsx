@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { ReviewSetup } from "../take-review/setup";
+import { LocalQwenSetup } from "./local-qwen-setup";
 import { Match, Show, Switch } from "solid-js";
 import { toast } from "somoto";
 
@@ -168,7 +168,7 @@ function DashboardPermissionsSection() {
 export function DashboardSettingsView() {
   return (
     <DashboardScrollView>
-      <Show when={window.desktop}><DashboardSurfaceSection title="Local take review"><ReviewSetup /></DashboardSurfaceSection></Show>
+      <Show when={window.desktop}><DashboardSurfaceSection title="Local Qwen"><LocalQwenSetup /></DashboardSurfaceSection></Show>
       <DashboardPermissionsSection />
     </DashboardScrollView>
   );

@@ -5,11 +5,18 @@
 
 import { samRequest } from "./sam";
 
-import type { z } from "zod";
+import { FileRef, requestFields } from "./fields";
+import { z } from "zod";
 
 /** Each local model's request schema, by model id. */
 export const LOCAL_MODELS = {
   "sam-2.1": samRequest,
+  "qwen3-omni-local": z.strictObject({
+    model: z.literal("qwen3-omni-local"),
+    media: FileRef,
+    prompt: z.string().max(10000).optional(),
+    ...requestFields,
+  }),
 } as const;
 
 export type LocalModelId = keyof typeof LOCAL_MODELS;

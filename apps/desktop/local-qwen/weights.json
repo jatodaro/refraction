@@ -118,45 +118,5 @@
     "size": 2776833,
     "hash": "4783fe10ac3adce15ac8f358ef5462739852c569",
     "folder": "qwen"
-  },
-  {
-    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-    "name": "config.json",
-    "size": 2263,
-    "hash": "0351d1d6870005e865747b781b5d7c23ea0459cd",
-    "folder": "alignment"
-  },
-  {
-    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-    "name": "model.bin",
-    "size": 1617884929,
-    "hash": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-    "folder": "alignment"
-  },
-  {
-    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-    "name": "preprocessor_config.json",
-    "size": 340,
-    "hash": "931c77a740890c46365c7ae0c9d350ba3cca908f",
-    "folder": "alignment"
-  },
-  {
-    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-    "name": "tokenizer.json",
-    "size": 2710337,
-    "hash": "17456db595adc78a973f97d69d8cb50bc87c0b1c",
-    "folder": "alignment"
-  },
-  {
-    "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
-    "rev": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-    "name": "vocabulary.json",
-    "size": 1068114,
-    "hash": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
-    "folder": "alignment"
   }
 ]

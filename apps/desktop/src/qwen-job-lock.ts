@@ -23,11 +23,11 @@ export function acquireQwenJobLock(path = machineLock): number {
     });
     if (result.status === 75)
       throw new Error(
-        "Another Refraction instance is running a local review job. Retry when it finishes.",
+        "Another Refraction instance is running a local Qwen job. Retry when it finishes.",
       );
     if (result.error) throw result.error;
     if (result.status !== 0)
-      throw new Error("Unable to lock local take review on this Mac.");
+      throw new Error("Unable to lock local Qwen on this Mac.");
     return fd;
   } catch (error) {
     closeSync(fd);
@@ -37,7 +37,7 @@ export function acquireQwenJobLock(path = machineLock): number {
 
 // The shell keeps fd 3 while waiting for the worker, even if the worker
 // closes inherited descriptors. It survives an abrupt Electron exit.
-export function spawnReviewWorker(
+export function spawnQwenWorker(
   fd: number,
   bin: string,
   args: string[],
@@ -45,7 +45,7 @@ export function spawnReviewWorker(
 ) {
   return spawn(
     "/bin/sh",
-    ["-c", '"$@" 3<&-; exit $?', "take-review", bin, ...args],
+    ["-c", '"$@" 3<&-; exit $?', "local-qwen", bin, ...args],
     {
       ...options,
       detached: true,

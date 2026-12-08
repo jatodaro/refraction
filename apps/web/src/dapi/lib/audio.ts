@@ -10,7 +10,7 @@
  * longer than reading the file; anything else is encoded to Opus.
  */
 
-import { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Output } from "mediabunny";
+import { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Output, WavOutputFormat } from "mediabunny";
 import { getAssetFile } from "@diffusionstudio/runtime";
 import { DapiError } from "@diffusionstudio/dapi";
 
@@ -45,7 +45,7 @@ const OPUS = { codec: "opus", numberOfChannels: 1, sampleRate: 24_000, bitrate: 
  * that is already compressed and wanted whole is sent as it is; an asset
  * that is neither audio nor video is too, for the API to judge.
  */
-export async function audioFile(asset: Asset, start?: number, end?: number): Promise<Blob> {
+export async function audioFile(asset: Asset, start?: number, end?: number, pcm = false, signal?: AbortSignal): Promise<Blob> {
   const file = await getAssetFile(asset);
   if (asset.type !== "AUDIO" && asset.type !== "VIDEO") return file;
 
@@ -56,23 +56,30 @@ export async function audioFile(asset: Asset, start?: number, end?: number): Pro
 
     const container = track.codec ? CONTAINERS[track.codec] : undefined;
     const whole = start === undefined && end === undefined;
-    if (asset.type === "AUDIO" && container && whole) return file;
+    if (!pcm && asset.type === "AUDIO" && container && whole) return file;
 
-    const format = await (container ?? ogg)();
+    const format = pcm ? new WavOutputFormat() : await (container ?? ogg)();
     const target = new BufferTarget();
     const conversion = await Conversion.init({
       input,
       output: new Output({ format, target }),
       tracks: "primary",
       video: { discard: true },
-      audio: container ? {} : OPUS,
+      audio: pcm ? { codec: "pcm-s16", numberOfChannels: 1, sampleRate: 16000, forceTranscode: true } : container ? {} : OPUS,
       trim: whole ? undefined : { start, end },
       showWarnings: false,
     });
     if (!conversion.isValid) {
       throw new Error(`Could not extract the audio of ${asset.id} (${conversion.discardedTracks.map((t) => t.reason).join(", ")}).`);
     }
-    await conversion.execute();
+    signal?.throwIfAborted();
+    const cancel = () => { void conversion.cancel().catch(() => {}); };
+    signal?.addEventListener("abort", cancel, { once: true });
+    try {
+      await conversion.execute();
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+    }
     // Ogg says `application/ogg`; the models take audio by its `audio/` type.
     return new Blob([target.buffer!], { type: format.mimeType.replace(/^application\//, "audio/") });
   } finally {

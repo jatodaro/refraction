@@ -8,8 +8,8 @@ Every model [`generate`](./tools/generate.md) runs, and the fields each takes. A
 | [Video](#video) | `veo-3.1`, `veo-3.1-fast`, `kling-3-pro`, `kling-o3-pro`, `seedance-2.5`, `wan-3.0`, `minimax-h3`, `minimax-h3-max`, `flux-3-video`, `grok-imagine-video-1.5` | a clip from a prompt, optionally from a start (and end) frame |
 | [Audio](#audio) | `elevenlabs-music`, `elevenlabs-sfx` | music, sound effects |
 | [Voice](#voice) | `elevenlabs-v4`, `elevenlabs-v3`, `gemini-3.8-flash-tts` | speech |
-| [Tools](#tools) | `bria-rmbg-2.0`, `seedvr-2`, `bytedance-upscaler`, `universal-3.5-pro`, `qwen3.8-omni-flash` | one file in, one file out |
-| [Local](#local) | `sam-2.1` | runs on this machine, free: an object's mask, tracked through footage |
+| [Tools](#tools) | `bria-rmbg-2.0`, `seedvr-2`, `bytedance-upscaler`, `universal-3.5-pro` | one file in, one file out |
+| [Local](#local) | `sam-2.1`, `qwen3-omni-local` | local object tracking and audio analysis |
 
 ## Image
 
@@ -97,9 +97,10 @@ Each takes one file and returns one.
 | `seedvr-2` | SeedVR2 — image upscaling | `image`: `{ path }`, required | a PNG of the image upscaled 2× |
 | `bytedance-upscaler` | ByteDance Upscaler — video upscaling | `video`: `{ path }`, required | an MP4 of the video upscaled to 2K at 30 fps |
 | `universal-3.5-pro` | AssemblyAI Universal-3.5 Pro — transcription with speaker labels (Universal-2 for languages it lacks) | `audio`: `{ path }` (audio or video) or `{ scene }` (the scene's mix, see [Scenes](./tools/generate.md#scenes)), required; `languageCode`: e.g. `en`, `en_us`, `de` (detected when left out) | `transcript.json`: `[{ text, speaker?, words: [{ text, start, end }] }]`, times in seconds, speakers labelled `A`, `B`, … when told apart |
-| `qwen3.8-omni-flash` | Qwen3.8 Omni Flash — describes or answers questions about audio: speech, speakers, music, sounds | `media`: `{ path }`, required: an audio file (wav, mp3, ogg, flac, aac, m4a or aiff) up to 20 MB; `prompt`: what to listen for, up to 10,000 characters (a general description when left out) | `analysis.md`, the answer as Markdown |
 
 ## Local
+
+**Qwen audio analysis.** Pass `model: "qwen3-omni-local"`, `media: { path }` and an optional `prompt` to generate `analysis.md` on this Mac. Refraction also routes the older `qwen3.8-omni-flash` ID to the installed Qwen3-Omni model. For longer recordings, use `listen` with windows of up to two minutes. Configure the runtime in Settings → General → Local Qwen.
 
 These run in the app, on this machine's GPU: no account, no credits. A job is shaped like the API's and polled the same way with [`job`](./tools/job.md), with two fields of its own — `progress` (0..1 through its current `phase`) and `details` (what the model found) — and lasts only as long as the app: a job id is gone once the app restarts. The first use of a model downloads it.
 

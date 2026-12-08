@@ -2,21 +2,19 @@ import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Button } from "@/components/ui/button";
 import { mainBridge } from "@/lib/ipc";
 import { MAIN_CHANNELS as C } from "@desktop/main-channels";
-import type { ReviewStatus } from "@desktop/take-review-types";
+import type { QwenStatus } from "@desktop/local-qwen-types";
 
-export function ReviewSetup(props: { onReady?: () => void }) {
-  const [state, setState] = createSignal<ReviewStatus>(),
+export function LocalQwenSetup() {
+  const [state, setState] = createSignal<QwenStatus>(),
     [busy, setBusy] = createSignal(false),
     [error, setError] = createSignal("");
   const refresh = async (measure = false) =>
-    setState(await mainBridge.call(C.REVIEW_STATUS, { measure }));
-  let alive = true;
+    setState(await mainBridge.call(C.QWEN_STATUS, { measure }));
   onMount(() => {
     void refresh(true).catch((e) => setError(e.message));
   });
   onCleanup(() => {
-    alive = false;
-    if (busy()) void mainBridge.call(C.REVIEW_CANCEL, undefined);
+    if (busy()) void mainBridge.call(C.QWEN_CANCEL, {});
   });
   async function action(action: "install" | "verify" | "choose" | "remove") {
     if (
@@ -30,10 +28,9 @@ export function ReviewSetup(props: { onReady?: () => void }) {
     setError("");
     const timer = setInterval(() => void refresh().catch(() => {}), 500);
     try {
-      await mainBridge.call(C.REVIEW_SETUP, { action });
-      const next = await refresh(true);
+      await mainBridge.call(C.QWEN_SETUP, { action });
+      await refresh(true);
       setBusy(false);
-      if (alive && next.verified && action !== "choose") props.onReady?.();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -48,8 +45,7 @@ export function ReviewSetup(props: { onReady?: () => void }) {
         {(s) => (
           <>
             <p>
-              Qwen3-Omni 30B (4-bit) compares deliveries through MLX-VLM.
-              Whisper aligns each word locally.
+              Qwen3-Omni 30B (4-bit) analyzes audio on this Mac through MLX-VLM.
             </p>
             <p class="text-muted-foreground">
               {s().memoryGB.toFixed(0)} GB memory · {s().diskGB.toFixed(1)} GB
@@ -111,7 +107,7 @@ export function ReviewSetup(props: { onReady?: () => void }) {
               <p role="status">{s().progress || "Checking setup…"}</p>
               <Button
                 variant="secondary"
-                onClick={() => mainBridge.call(C.REVIEW_CANCEL, undefined)}
+                onClick={() => mainBridge.call(C.QWEN_CANCEL, {})}
               >
                 Cancel setup
               </Button>

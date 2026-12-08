@@ -1,11 +1,13 @@
 # listen
 
-Prompt a multimodal model for a semantic analysis of an audio track and return its answer. Shines on audio semantics (the name of the music playing, who is speaking, the spoken content with second-granularity timestamps). Accepts an audio file or a video; of a video only the audio track is analyzed.
+Prompt local Qwen for a semantic analysis of an audio track and return its answer. Shines on audio semantics (the name of the music playing, who is speaking, the spoken content with second-granularity timestamps). Accepts an audio file or a video; of a video only the audio track is analyzed.
 
 | | |
 | --- | --- |
 | MCP tool | `listen` |
 | CLI | `diffusion listen <path> [options]` |
+
+Set up the runtime in **Settings → General → Local Qwen**. Analysis runs on the Mac without uploading the audio or using credits. Use `start` and `end` to select up to two minutes per call.
 
 ## Input
 

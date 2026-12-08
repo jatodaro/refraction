@@ -27,6 +27,8 @@ import type { Destination } from "../lib/outputs";
  * app (see ../local). Both answer with the API's `Job`, and `job` polls both.
  */
 export const generate: ToolHandler<"generate"> = async (args, ctx) => {
+  // Existing clients may still send the original hosted model ID.
+  if (args.model === "qwen3.8-omni-flash") args = { ...args, model: "qwen3-omni-local" };
   if (isLocalModel(args.model)) {
     return startLocalJob(args, destination(args.output, ctx.session()), ctx);
   }

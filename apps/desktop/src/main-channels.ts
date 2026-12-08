@@ -9,7 +9,7 @@
 //
 // Tool calls from the MCP server use their own wire (DAPI_WIRE in
 // @diffusionstudio/dapi), in the other direction: main asks, the renderer answers.
-import type { ReviewStatus, SourceRange, TakeProposal } from "./take-review-types";
+import type { QwenStatus } from "./local-qwen-types";
 import type { Transcript } from "@diffusionstudio/api-contract";
 import type { LogEntry, ScreenshotResult } from "@diffusionstudio/dapi";
 import type { SourceEdit, WriteResult } from "./edit-types";
@@ -32,10 +32,10 @@ export type MainWireChannel = (typeof MAIN_WIRE)[keyof typeof MAIN_WIRE];
 // answered by the renderer's handlers (apps/web/src/dapi).
 export const MAIN_CHANNELS = {
   // Renderer→Main requests
-  REVIEW_STATUS: "review:status",
-  REVIEW_SETUP: "review:setup",
-  REVIEW_RUN: "review:run",
-  REVIEW_CANCEL: "review:cancel",
+  QWEN_STATUS: "qwen:status",
+  QWEN_SETUP: "qwen:setup",
+  QWEN_LISTEN: "qwen:listen",
+  QWEN_CANCEL: "qwen:cancel",
   WHISPER_TRANSCRIBE: "whisper:transcribe",
   WHISPER_CANCEL: "whisper:cancel",
   CODEX_IMAGE: "codex:image",
@@ -196,10 +196,10 @@ export type DeepLinkChannel =
   typeof MAIN_CHANNELS.AUTH_CALLBACK | typeof MAIN_CHANNELS.CHECKOUT_CALLBACK;
 
 export type MainRequestMap = {
-  [MAIN_CHANNELS.REVIEW_STATUS]: { request: {measure?: boolean}; response: ReviewStatus };
-  [MAIN_CHANNELS.REVIEW_SETUP]: { request: {action: "choose"|"verify"|"install"|"remove"}; response: void };
-  [MAIN_CHANNELS.REVIEW_RUN]: { request: {audio: Uint8Array; ranges: SourceRange[]; script: string}; response: TakeProposal };
-  [MAIN_CHANNELS.REVIEW_CANCEL]: { request: void; response: void };
+  [MAIN_CHANNELS.QWEN_STATUS]: { request: {measure?: boolean}; response: QwenStatus };
+  [MAIN_CHANNELS.QWEN_SETUP]: { request: {action: "choose"|"verify"|"install"|"remove"}; response: void };
+  [MAIN_CHANNELS.QWEN_LISTEN]: { request: {id: string; audio: Uint8Array; prompt?: string}; response: string };
+  [MAIN_CHANNELS.QWEN_CANCEL]: { request: {id?: string}; response: void };
   [MAIN_CHANNELS.WHISPER_TRANSCRIBE]: { request: { id: string; bytes: Uint8Array }; response: Transcript };
   [MAIN_CHANNELS.WHISPER_CANCEL]: { request: { id: string }; response: void };
   [MAIN_CHANNELS.CODEX_IMAGE]: { request: { prompt: string; references: Uint8Array[] }; response: Uint8Array };

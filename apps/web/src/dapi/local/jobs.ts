@@ -2,12 +2,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { z } from "zod";
 import { getLibrary } from "@diffusionstudio/runtime";
-import { DapiError, LOCAL_JOB_PREFIX, LOCAL_MODELS, generatedPath, isDapiError } from "@diffusionstudio/dapi";
+import { DapiError, LOCAL_JOB_PREFIX, generatedPath, isDapiError } from "@diffusionstudio/dapi";
 
 import { storeAt } from "../lib/outputs";
-import { localModels } from "./models";
+import { prepareLocalModel } from "./models";
 
 import type { World } from "koota";
 import type { Accessor } from "solid-js";
@@ -62,28 +61,15 @@ const jobs = new Map<string, Entry>();
  * (`inline`), once it has ended.
  */
 export async function startLocalJob(args: GenerateRequest, target: Destination, ctx: ToolContext): Promise<GenerationResult | GenerationEstimate> {
-  if (args.estimate) {
-    const model = args.model as LocalModelId;
-    const parsed = LOCAL_MODELS[model].safeParse(args);
-    if (!parsed.success) {
-      throw new DapiError("invalid-input", z.prettifyError(parsed.error));
-    }
-    const plan = await localModels[model].prepare(parsed.data, ctx);
-    return { credits: 0, etaSeconds: round(plan.etaSeconds) };
-  }
-
   const model = args.model as LocalModelId;
-  const parsed = LOCAL_MODELS[model].safeParse(args);
-  if (!parsed.success) {
-    throw new DapiError("invalid-input", z.prettifyError(parsed.error));
-  }
-  const plan = await localModels[model].prepare(parsed.data, ctx);
+  const { request, plan } = await prepareLocalModel(model, args, ctx);
+  if (args.estimate) return { credits: 0, etaSeconds: round(plan.etaSeconds) };
   const session = ctx.session();
   const entry: Entry = {
     job: {
       id: `${LOCAL_JOB_PREFIX}${crypto.randomUUID()}`,
       model,
-      request: modelFields(parsed.data),
+      request: modelFields(request),
       status: "queued",
       phase: "queued",
       progress: null,

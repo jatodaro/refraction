@@ -31,7 +31,13 @@ import menuQuit2x from "../assets/tray/menu/quit@2x.png";
 
 import type { NativeImage } from "electron";
 
+import { recordingLabels, type RecordingState } from "./recording-state";
+
 export type AppTrayDeps = {
+  recording(): RecordingState;
+  startRecording(): void;
+  stopRecording(): void;
+  showRecordings(): void;
   /** Whether the window is out for the user. */
   visible(): boolean;
   /** Whether a tool call is running. */
@@ -139,6 +145,10 @@ export class AppTray {
     const project = this.deps.project();
     const status = this.busy ? "An agent is working…" : "Ready for agents";
 
+    const recording = this.deps.recording();
+    if (process.platform === "darwin") {
+      tray.setTitle(recording === "recording" ? "● REC" : recording === "stopping" ? "Saving…" : "");
+    }
     tray.setImage(this.busy ? this.busyIcon! : this.idleIcon!);
     tray.setToolTip(`${app.name} — ${status}`);
     tray.setContextMenu(
@@ -147,6 +157,12 @@ export class AppTray {
           { label: `Hide ${app.name}`, icon: this.icon("hide"), click: () => this.deps.hide() }
           : { label: `Open ${app.name}`, icon: this.icon("open"), click: () => this.deps.show() },
         { type: "separator" },
+        ...(process.platform === "darwin" ? [
+          { label: recordingLabels[recording], enabled: recording === "idle" || recording === "recording",
+            click: recording === "recording" ? this.deps.stopRecording : this.deps.startRecording },
+          { label: "Show recordings in Finder", click: this.deps.showRecordings },
+          { type: "separator" as const },
+        ] : []),
         { label: status, icon: this.icon(this.busy ? "busy" : "ready"), enabled: false },
         ...(project ?
           [{ label: `Project: ${basename(project)}`, icon: this.icon("project"), enabled: false }]

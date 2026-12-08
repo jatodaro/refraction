@@ -35,6 +35,7 @@ const config: ForgeConfig = {
     protocols: [{ name: 'Diffusion Studio', schemes: ['diffusion'] }],
     prune: false,
     ignore: (path) =>
+      path === '/dist/record-screen' ||
       path !== '' &&
       path !== '/package.json' &&
       path !== '/dist' &&
@@ -43,7 +44,8 @@ const config: ForgeConfig = {
       !path.startsWith('/web/'),
     // Staged by scripts/stage-{cli,runtime,docs}.mjs; end up at
     // Contents/Resources/{cli,runtime,docs}.
-    extraResource: ['./cli', './runtime', './docs', './local-qwen'],
+    extraResource: ['./cli', './runtime', './docs', './local-qwen',
+      ...(process.platform === 'darwin' ? ['./dist/record-screen'] : [])],
     osxSign: process.env.SKIP_SIGN ? undefined : {},
     osxNotarize:
       process.env.APPLE_ID && process.env.APPLE_PASSWORD && process.env.APPLE_TEAM_ID

@@ -1,3 +1,4 @@
+import type { RecordingState } from "./recording-state";
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -32,6 +33,11 @@ export type MainWireChannel = (typeof MAIN_WIRE)[keyof typeof MAIN_WIRE];
 // answered by the renderer's handlers (apps/web/src/dapi).
 export const MAIN_CHANNELS = {
   // Renderer→Main requests
+  RECORDING_STATUS: "recording:status",
+  RECORDING_START: "recording:start",
+  RECORDING_STOP: "recording:stop",
+  RECORDING_REVEAL: "recording:reveal",
+  RECORDING_CHANGE: "recording:change",
   QWEN_STATUS: "qwen:status",
   QWEN_SETUP: "qwen:setup",
   QWEN_LISTEN: "qwen:listen",
@@ -196,6 +202,10 @@ export type DeepLinkChannel =
   typeof MAIN_CHANNELS.AUTH_CALLBACK | typeof MAIN_CHANNELS.CHECKOUT_CALLBACK;
 
 export type MainRequestMap = {
+  [MAIN_CHANNELS.RECORDING_STATUS]: { request: void; response: RecordingState };
+  [MAIN_CHANNELS.RECORDING_START]: { request: void; response: void };
+  [MAIN_CHANNELS.RECORDING_STOP]: { request: void; response: void };
+  [MAIN_CHANNELS.RECORDING_REVEAL]: { request: void; response: void };
   [MAIN_CHANNELS.QWEN_STATUS]: { request: {measure?: boolean}; response: QwenStatus };
   [MAIN_CHANNELS.QWEN_SETUP]: { request: {action: "choose"|"verify"|"install"|"remove"}; response: void };
   [MAIN_CHANNELS.QWEN_LISTEN]: { request: {id: string; audio: Uint8Array; prompt?: string}; response: string };
@@ -395,6 +405,7 @@ export type FsStat = { size: number; mtime: number };
 export type MainRequestChannel = keyof MainRequestMap;
 
 export type MainEventMap = {
+  [MAIN_CHANNELS.RECORDING_CHANGE]: RecordingState;
   [MAIN_CHANNELS.AUTH_CALLBACK]: { url: string };
   [MAIN_CHANNELS.CHECKOUT_CALLBACK]: { url: string };
   [MAIN_CHANNELS.WINDOW_FULLSCREEN_CHANGE]: { fullscreen: boolean };

@@ -8,7 +8,8 @@
 // binary at load time via -undefined dynamic_lookup.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,3 +37,17 @@ execFileSync(
   ],
   { stdio: 'inherit' },
 );
+
+// Package both slices so a packaged editor can record without Xcode installed.
+const scratch = mkdtempSync(join(tmpdir(), 'refraction-recorder-'));
+try {
+  const slices = ['arm64', 'x86_64'].map(arch => {
+    const output = join(scratch, arch);
+    execFileSync('xcrun', ['swiftc', '-O', '-target', arch + '-apple-macos15.0',
+      join(root, 'src/native/record-screen.swift'), '-o', output], { stdio: 'inherit' });
+    return output;
+  });
+  execFileSync('xcrun', ['lipo', '-create', ...slices, '-output', join(root, 'dist/record-screen')]);
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}

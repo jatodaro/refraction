@@ -13,7 +13,10 @@ import {
   DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
 import { useLocation, useNavigate } from "@solidjs/router";
-import { For, Show, createMemo, createResource } from "solid-js";
+import { For, Show, createMemo, createResource, createSignal, onCleanup, onMount } from "solid-js";
+import { mainBridge } from "@/lib/ipc";
+import { MAIN_CHANNELS as C } from "@desktop/main-channels";
+import { recordingLabels, type RecordingState } from "@desktop/recording-state";
 import { toast } from "somoto";
 import { forgetProjectBundle } from "@/lib/db";
 import {
@@ -89,6 +92,30 @@ export function useFileCommands() {
   };
 
   return { newProject, openProject, duplicate };
+}
+
+function RecordingMenuItems() {
+  const [state, setState] = createSignal<RecordingState>();
+  const reportError = (error: Error) => toast.error("Screen recording", { description: error.message });
+  onMount(() => {
+    let changed = false;
+    onCleanup(mainBridge.handle(C.RECORDING_CHANGE, next => {
+      changed = true;
+      setState(next);
+    }));
+    void mainBridge.call(C.RECORDING_STATUS, undefined).then(next => {
+      if (!changed) setState(next);
+    }).catch(reportError);
+  });
+  return <>
+    <DropdownMenuItem disabled={state() !== "idle" && state() !== "recording"} onSelect={() =>
+      void mainBridge.call(state() === "recording" ? C.RECORDING_STOP : C.RECORDING_START, undefined).catch(reportError)}>
+      {state() ? recordingLabels[state()!] : "Screen recording…"}
+    </DropdownMenuItem>
+    <DropdownMenuItem onSelect={() => void mainBridge.call(C.RECORDING_REVEAL, undefined).catch(reportError)}>
+      Show recordings in Finder
+    </DropdownMenuItem>
+  </>;
 }
 
 export function FileMenu() {
@@ -212,6 +239,7 @@ export function FileMenu() {
       <DropdownMenuSeparator />
 
       <DropdownMenuGroup>
+        <Show when={window.desktop?.platform === "darwin"}><RecordingMenuItems /></Show>
         <DropdownMenuItem onSelect={handleImportFromComputer}>
           Import assets...
           <DropdownMenuShortcut>⌘I</DropdownMenuShortcut>

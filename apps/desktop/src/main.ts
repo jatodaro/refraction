@@ -4,7 +4,8 @@
 
 import { transcribeWithWhisper } from "./whisper";
 import { generateCodexImage } from "./codex-image";
-import { app, BrowserWindow, nativeImage, session, shell } from "electron";
+import { app, BrowserWindow, dialog, nativeImage, session, shell } from "electron";
+import { pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
 import { mkdir, open, rename, unlink } from "node:fs/promises";
@@ -21,6 +22,7 @@ import { configureAnalytics, countCanvasEdits, startAnalytics, track } from "./a
 import { setupAppMenu } from "./menu";
 import { clipboardPaths } from "./clipboard";
 import { installedEditors, openInEditor } from "./editors";
+import { ScreenRecorder } from "./screen-recorder";
 import { AppTray } from "./tray";
 import { WindowHost } from "./window-host";
 import { handleSquirrelEvent } from "./squirrel";
@@ -152,7 +154,31 @@ const windows = new WindowHost({
   },
 });
 
+const recordingsDirectory = () => join(app.getPath("videos"), "Refraction Recordings");
+const recordingError = (message: string) => dialog.showErrorBox("Screen recording", message);
+const recorder = new ScreenRecorder(
+  process.platform === "darwin" && Number.parseInt(process.getSystemVersion(), 10) >= 15,
+  join(app.isPackaged ? process.resourcesPath : __dirname, "record-screen"), recordingsDirectory,
+  state => {
+    tray.refresh();
+    mainBridge.emit(mainWindow, MAIN_CHANNELS.RECORDING_CHANGE, state);
+  },
+  recordingError,
+);
+
+async function showRecordings() {
+  await mkdir(recordingsDirectory(), { recursive: true });
+  const error = await shell.openPath(recordingsDirectory());
+  if (error) throw new Error(error);
+}
+
 const tray = new AppTray({
+  recording: () => recorder.state,
+  startRecording: () => {
+    try { recorder.start(); } catch (error) { recordingError((error as Error).message); }
+  },
+  stopRecording: () => void recorder.stop(),
+  showRecordings: () => void showRecordings().catch(error => recordingError(error.message)),
   visible: () => windows.visible(),
   active: () => windows.active(),
   project: () => lastProject,
@@ -376,6 +402,23 @@ if (squirrelLaunch) {
     windows.show();
   });
 
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_STATUS, () => recorder.state);
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_START, (_, event) => {
+    const frame = event.senderFrame;
+    if (!frame || event.sender !== mainWindow?.webContents || frame !== event.sender.mainFrame) {
+      throw new Error("Start recording from the editor window.");
+    }
+    const url = new URL(frame.url);
+    url.hash = "";
+    url.search = "";
+    const trusted = app.isPackaged
+      ? url.href === pathToFileURL(join(app.getAppPath(), "web", "index.html")).href
+      : url.origin === DEV_URL;
+    if (!trusted) throw new Error("Start recording from the editor window.");
+    recorder.start();
+  });
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_STOP, () => recorder.stop());
+  mainBridge.handle(MAIN_CHANNELS.RECORDING_REVEAL, showRecordings);
   registerLocalQwen(() => windows.hold());
   const transcriptions = new Map<string, AbortController>();
   mainBridge.handle(MAIN_CHANNELS.WHISPER_TRANSCRIBE, async ({ id, bytes }, event) => {
@@ -570,7 +613,16 @@ if (squirrelLaunch) {
     }
   });
 
-  app.on("before-quit", () => {
+  let waitingForRecording = false;
+  app.on("before-quit", event => {
+    if (["starting", "recording", "stopping"].includes(recorder.state)) {
+      event.preventDefault();
+      if (!waitingForRecording) {
+        waitingForRecording = true;
+        void recorder.stop().then(() => app.quit());
+      }
+      return;
+    }
     unwatchAll();
     stopAgentChat();
     dapi.stop();

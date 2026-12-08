@@ -22,6 +22,7 @@ import { installedEditors, openInEditor } from "./editors";
 import { AppTray } from "./tray";
 import { WindowHost } from "./window-host";
 import { handleSquirrelEvent } from "./squirrel";
+import { registerTakeReview } from "./take-review";
 import { mainBridge } from "./main-manager";
 import { MAIN_CHANNELS } from "./main-channels";
 import {
@@ -373,6 +374,7 @@ if (squirrelLaunch) {
     windows.show();
   });
 
+  registerTakeReview(() => windows.hold());
   mainBridge.handle(MAIN_CHANNELS.APP_OPEN_EXTERNAL, ({ url }) => shell.openExternal(url));
   mainBridge.handle(MAIN_CHANNELS.APP_SHOW_IN_FOLDER, ({ path }) => shell.showItemInFolder(path));
   mainBridge.handle(MAIN_CHANNELS.APP_EDITORS_LIST, () => installedEditors());

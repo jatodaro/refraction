@@ -81,7 +81,7 @@ export const CANVAS_MENU: NodeMenuLayout = {
 export const TIMELINE_MENU: NodeMenuLayout = {
   nodes: [
     CLIPBOARD,
-    ["shortcut:split"],
+    ["shortcut:split", "review-takes"],
     STRUCTURE,
     ["shortcut:bring-to-front", "shortcut:send-to-back", "shortcut:toggle-hidden", "toggle-muted", "toggle-soloed"],
     MEDIA,

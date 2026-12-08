@@ -2,7 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { Match, Switch } from "solid-js";
+import { ReviewSetup } from "../take-review/setup";
+import { Match, Show, Switch } from "solid-js";
 import { toast } from "somoto";
 
 import { Button } from "@/components/ui/button";
@@ -167,6 +168,7 @@ function DashboardPermissionsSection() {
 export function DashboardSettingsView() {
   return (
     <DashboardScrollView>
+      <Show when={window.desktop}><DashboardSurfaceSection title="Local take review"><ReviewSetup /></DashboardSurfaceSection></Show>
       <DashboardPermissionsSection />
     </DashboardScrollView>
   );
